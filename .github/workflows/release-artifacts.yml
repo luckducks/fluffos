@@ -197,6 +197,7 @@ jobs:
             expect \
             file \
             git \
+            libffi-dev \
             libgtest-dev \
             libicu-dev \
             libjemalloc-dev \
@@ -225,6 +226,7 @@ jobs:
             /usr/lib/x86_64-linux-gnu/libsqlite3.a
             /usr/lib/x86_64-linux-gnu/libssl.a
             /usr/lib/x86_64-linux-gnu/libcrypto.a
+            /usr/lib/x86_64-linux-gnu/libffi.a
             /usr/lib/x86_64-linux-gnu/libz.a
             /usr/lib/x86_64-linux-gnu/libzstd.a
             /usr/lib/x86_64-linux-gnu/libjemalloc.a
