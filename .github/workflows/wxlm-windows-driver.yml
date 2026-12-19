@@ -1,0 +1,99 @@
+name: WXLM Windows driver (minimal)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSYS2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: false
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-make
+            mingw-w64-x86_64-zlib
+            mingw-w64-x86_64-icu
+            mingw-w64-x86_64-openssl
+            bison
+            make
+            git
+            curl
+
+      - name: Build PCRE1 8.45
+        run: |
+          set -e
+          curl -fsSL -o pcre.tar.gz https://github.com/PCRE2Project/pcre1/archive/refs/tags/pcre-8.45.tar.gz
+          tar xzf pcre.tar.gz
+          cd pcre1-pcre-8.45
+          cmake -S . -B build -G "MSYS Makefiles" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DPCRE_BUILD_TESTS=OFF \
+            -DPCRE_BUILD_PCREGREP=OFF \
+            -DPCRE_BUILD_PCRECPP=OFF \
+            -DPCRE_BUILD_PCRE16=OFF \
+            -DPCRE_BUILD_PCRE32=OFF \
+            -DBUILD_SHARED_LIBS=ON \
+            -DCMAKE_INSTALL_PREFIX=/mingw64
+          cmake --build build -j$(nproc)
+          cmake --install build
+
+      - name: Configure driver
+        run: |
+          cmake -S . -B build -G "MSYS Makefiles" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DMARCH_NATIVE=OFF \
+            -DENABLE_LUDE_COMPILE_SERVICE=ON \
+            -DPACKAGE_CRYPTO=OFF \
+            -DPACKAGE_DB=OFF \
+            -DPACKAGE_FFI=OFF \
+            -DUSE_JEMALLOC=OFF \
+            -DPACKAGE_PCRE=ON \
+            -DPCRE_INCLUDE_DIR=/mingw64/include \
+            -DPCRE_LIBRARY=/mingw64/lib/libpcre.dll.a
+
+      - name: Build
+        run: cmake --build build --target driver lpccp -j$(nproc)
+
+      - name: Stage dist with DLLs
+        run: |
+          set -e
+          mkdir -p dist
+          cp build/src/driver.exe dist/driver.exe
+          cp build/src/lpccp.exe dist/lpccp.exe
+          find_deps() {
+            objdump -p "$@" | grep "DLL Name:" | awk '{print $3}' | sort -u
+          }
+          queue=$(find_deps dist/driver.exe dist/lpccp.exe)
+          seen=""
+          for round in 1 2 3 4 5; do
+            new=""
+            for dll in $queue; do
+              case " $seen " in *" $dll "*) continue;; esac
+              seen="$seen $dll"
+              if [ -f "/mingw64/bin/$dll" ]; then
+                cp -f "/mingw64/bin/$dll" dist/
+                new="$new $(find_deps /mingw64/bin/$dll)"
+              fi
+            done
+            queue="$new"
+            [ -z "$queue" ] && break
+          done
+          ls -la dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wxlm-fluffos-windows
+          path: dist/
+          if-no-files-found: error
