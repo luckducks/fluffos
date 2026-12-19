@@ -33,9 +33,9 @@ jobs:
       - name: Build PCRE1 8.45
         run: |
           set -e
-          curl -fsSL -o pcre.tar.gz https://github.com/PCRE2Project/pcre1/archive/refs/tags/pcre-8.45.tar.gz
+          curl -fsSL -o pcre.tar.gz https://downloads.sourceforge.net/project/pcre/pcre/8.45/pcre-8.45.tar.gz
           tar xzf pcre.tar.gz
-          cd pcre1-pcre-8.45
+          cd pcre-8.45
           cmake -S . -B build -G "MSYS Makefiles" \
             -DCMAKE_BUILD_TYPE=Release \
             -DPCRE_BUILD_TESTS=OFF \
