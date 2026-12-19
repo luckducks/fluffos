@@ -36,18 +36,9 @@ jobs:
           curl -fsSL -o pcre.tar.gz https://downloads.sourceforge.net/project/pcre/pcre/8.45/pcre-8.45.tar.gz
           tar xzf pcre.tar.gz
           cd pcre-8.45
-          cmake -S . -B build -G "MSYS Makefiles" \
-            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DPCRE_BUILD_TESTS=OFF \
-            -DPCRE_BUILD_PCREGREP=OFF \
-            -DPCRE_BUILD_PCRECPP=OFF \
-            -DPCRE_BUILD_PCRE16=OFF \
-            -DPCRE_BUILD_PCRE32=OFF \
-            -DBUILD_SHARED_LIBS=ON \
-            -DCMAKE_INSTALL_PREFIX=/mingw64
-          cmake --build build -j$(nproc)
-          cmake --install build
+          ./configure --prefix=/mingw64 --enable-utf --enable-unicode-properties --enable-shared --disable-static --disable-cpp
+          make -j$(nproc)
+          make install
 
       - name: Configure driver
         run: |
