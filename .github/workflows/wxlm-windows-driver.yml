@@ -37,6 +37,7 @@ jobs:
           tar xzf pcre.tar.gz
           cd pcre-8.45
           cmake -S . -B build -G "MSYS Makefiles" \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
             -DCMAKE_BUILD_TYPE=Release \
             -DPCRE_BUILD_TESTS=OFF \
             -DPCRE_BUILD_PCREGREP=OFF \
