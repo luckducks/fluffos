@@ -92,9 +92,9 @@
    #ifdef LWS_HAVE_OPENSSL_ECDH_H
     #include <openssl/ecdh.h>
    #endif
-   #if !defined(LWS_HAVE_EVP_MD_CTX_free) && !defined(USE_WOLFSSL)
-    #define EVP_MD_CTX_free EVP_MD_CTX_destroy
-   #endif
+   /* patched for OpenSSL 3: EVP_MD_CTX_free is always available, the old
+    * object-like alias breaks because OpenSSL defines EVP_MD_CTX_destroy as a
+    * function-like macro. */
    #include <openssl/x509v3.h>
   #endif /* not mbedtls */
   #if defined(OPENSSL_VERSION_NUMBER)
